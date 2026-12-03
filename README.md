@@ -28,8 +28,13 @@ docker build -t searxng-rama .
 docker run -d --name searxng-rama -p 8855:8855 -e RAMA_THEME=rama searxng-rama
 ```
 
-Pick the theme with `RAMA_THEME` at deploy time; the container applies it at
-start. Each container generates its own secret key unless you pin one with
+Set `RAMA_THEME` in your Compose `.env` file to keep the selection across
+deployments. After changing it, run `docker compose up -d` to recreate the
+container with the new value. `docker compose restart` reuses the container's
+existing environment. Check the startup line in
+`docker compose logs searxng-rama` for `RAMA theme: google-dark`.
+
+Each container generates its own secret key unless you pin one with
 `-e SEARXNG_SECRET=<hex>`.
 
 ### Debian / Ubuntu / Fedora
@@ -57,7 +62,9 @@ Every path ends the same way: <http://localhost:8855>.
 Three variants, built once at install time: **rama** (dark, default),
 **google-light**, **google-dark**. Each ships as a pre-built CSS bundle
 (`sxng-{ltr,rtl}.<variant>.min.css`); switching publishes the chosen bundle and
-restarts the service. Nothing recompiles.
+restarts the service. All three share the RAMA layout and branding.
+**google-dark** uses a charcoal palette and blue accents on the selected
+category and wordmark slash.
 
 <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin: 20px 0;">
   <img src="brand/screenshot_search.png" alt="SearXNG RAMA results" loading="lazy" style="width: 100%; border-radius: 8px;"/>
