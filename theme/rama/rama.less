@@ -25,7 +25,9 @@ body{
 }
 .home a,.appbar a{color:inherit;text-decoration:none}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+/* ring only: it must never reshape the element (a border-radius here squared the
+   on/off switch pills). Chromium/Firefox draw outlines along the element's own radius. */
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
 /* ================= HOME ================= */
 
@@ -120,6 +122,12 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .appbar .search_box .autocomplete>ul>li{padding-inline:.9rem} /* line up with the bar's input text */
 .search_box .autocomplete>ul>li.active,.search_box .autocomplete>ul>li:hover{background:var(--surface-2);color:var(--ink)}
 
+/* No suggestions, no panel. Upstream's focus handler adds .open even when the
+   list is empty (empty input), and the <ul> child means :empty never matches,
+   so the bordered/rounded shell above rendered as a bare bar. Hide it whenever
+   it has no <li>; specificity beats `.autocomplete.open{display:block}`. */
+.search_box .autocomplete:not(:has(>ul>li)){display:none}
+
 /* categories — real classes: .search_categories .category .category_name */
 .search_categories{display:flex;flex-wrap:wrap;gap:var(--sp-2);justify-content:center;margin-top:var(--sp-5)}
 /* real markup: .category (div) > hidden checkbox + <label> (icon + .category_name).
@@ -140,6 +148,20 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 /* the chips live in #categories_container, not #categories — the gap on the
    outer box never reached them, so the pills touched */
 .search_categories #categories_container{display:flex;flex-wrap:wrap;gap:var(--sp-2);justify-content:center}
+
+/* HOME — chips clip fix, part 1: upstream's index.less ships
+   `.index .category label{border-bottom:initial!important}`, which wipes the
+   bottom border of every chip (most visible as the missing bottom edge of the
+   selected chip's accent outline). Same specificity + !important, loaded last,
+   restores it; a custom property keeps hover/selected colours in one place. */
+.home .category label{--chip-bd:var(--line);border-bottom:1px solid var(--chip-bd)!important}
+.home .category label:hover{--chip-bd:var(--line-2)}
+.home .category input:checked+label{--chip-bd:var(--accent)}
+/* part 2: on touch/narrow viewports upstream turns #categories into a horizontal
+   scroller (`overflow:scroll hidden`), which also clips vertically at the padding
+   box and would shave the keyboard focus ring. Give it breathing room, cancelled
+   by an equal negative margin so layout does not move. */
+#main_index #categories{padding:var(--sp-1);margin:calc(var(--sp-5) - var(--sp-1)) calc(-1*var(--sp-1)) calc(-1*var(--sp-1))}
 
 /* HOME — chips. The pill lives on the LABEL so the box always wraps its own
    content (putting it on the .category div clipped the text). */
@@ -468,6 +490,12 @@ html body #main_preferences .tabs>input:checked+label{
    text a step above every label on the page */
 #main_preferences .value select,#main_preferences .value input[type="text"]{
   width:100%;max-width:100%;margin:0;font-size:.88rem!important}
+/* upstream's toolkit/preferences rules pad these with `.2rem` / `.2rem .4rem`
+   (!important on selects), so the text sat flush against the left edge while the
+   chevron got its own room. Left padding now mirrors the chevron's right gutter;
+   selects keep the 2rem right gutter reserved for the arrow. */
+html #main_preferences .value select:not([multiple]){padding:.3rem 2rem .3rem .85rem!important}
+html #main_preferences .value input[type="text"],html #main_preferences .value input[type="number"],html #main_preferences .value input[type="search"],html #main_preferences .value input[type="password"]{padding:.3rem .85rem!important}
 /* float:none matters for the .description blocks that sit OUTSIDE a fieldset
    (the cookies tab notes) — inside one they are grid items and float is already
    ignored, but upstream floats them right at 50% and they overlap the content. */
@@ -555,6 +583,13 @@ input.checkbox-onoff.reversed-checkbox[type="checkbox"]{
   background:color-mix(in srgb,var(--accent-fill) 28%,var(--surface));border:1px solid var(--accent-fill)}
 /* upstream sets no focus style on the switch — it was invisible to keyboard users */
 input.checkbox-onoff[type="checkbox"]:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+/* upstream's own focus treatment for the switch is a 3.5em x 1.65em ::after box
+   with 12px corners (a boxy second ring, shown on mouse click too) plus a
+   box-shadow from `#main_preferences .value input:focus`. Remove both: the
+   :focus-visible outline above is the only ring, keyboard only. */
+input.checkbox-onoff[type="checkbox"]:focus::after{content:none;display:none}
+#main_preferences .value input.checkbox-onoff[type="checkbox"]:focus{box-shadow:none!important;outline:none}
+#main_preferences .value input.checkbox-onoff[type="checkbox"]:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 /* and upstream's `#main_preferences .value input:focus, … select:focus
    {outline:none}` outweighs both rings above for every preferences control —
    same weight, later, so keyboard focus shows again */
@@ -631,6 +666,15 @@ input.checkbox-onoff[type="checkbox"]:focus-visible{outline:2px solid var(--acce
   #results:not(.only_template_images)>#sidebar{grid-column:1;grid-row:auto}
   .appbar{flex-wrap:wrap}
   .appbar #search_view{order:3;flex-basis:100%;max-width:none}
+  /* one column, one pair of edges: app-bar field, tab strip, filters and result
+     cards all span #results' content box (padding --sp-5 each side). Upstream's
+     phone rules shrink the cards to width:96% and keep a 2.8rem right gutter on
+     #search_view (room for a send button that is already inside our field);
+     the tabs/filters inherit the desktop text-rail inset. */
+  body.results_endpoint .appbar #search_view{padding:0}
+  .appbar .search_box{max-width:none}
+  .appbar-tabs #categories,.search_filters{padding-inline:var(--sp-5)}
+  #main_results #urls .result:not(.result-images){width:auto}
   .appbar-actions{margin-left:auto}
   /* ten category tabs wrapped to three rows (~150px before any result). Text-only
      and tighter: two rows. Still wraps — never a clipped single row (every

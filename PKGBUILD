@@ -150,6 +150,13 @@ EOF
     cp "${srcdir}/searxng-RAMA/assets/favicon.png" "searx/static/themes/simple/img/favicon.png"
   fi
 
+  # web-manifest icons (replace the upstream SearXNG 192/512 PNGs vite renders)
+  for size in 192 512; do
+    if [ -f "${srcdir}/searxng-RAMA/assets/icon-${size}.png" ]; then
+      cp "${srcdir}/searxng-RAMA/assets/icon-${size}.png" "searx/static/themes/simple/img/${size}.png"
+    fi
+  done
+
   if [ -f "${srcdir}/searxng-RAMA/assets/empty_favicon.svg" ]; then
     cp "${srcdir}/searxng-RAMA/assets/empty_favicon.svg" "searx/static/themes/simple/img/empty_favicon.svg"
   fi
