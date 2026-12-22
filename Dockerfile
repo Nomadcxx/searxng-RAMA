@@ -1,6 +1,6 @@
 # SearXNG RAMA Edition — container image.
 #
-# Multi-stage: the builder carries the whole web toolchain (Node 20 via
+# Multi-stage: the builder carries the whole web toolchain (Node 24 via
 # NodeSource — verified: the nodejs.org tarball's npm silently skips rolldown's
 # prebuilt native binding, NodeSource works); the runtime image is just Python.
 #
@@ -15,11 +15,12 @@ ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && apt-get install -y --no-install-recommends \
         git curl ca-certificates python3 python3-venv python3-dev \
         gcc make libffi-dev \
-    && curl -fsSL https://deb.nodesource.com/setup_20.x | bash - \
+    && curl -fsSL https://deb.nodesource.com/setup_24.x | bash - \
     && apt-get install -y nodejs \
     && rm -rf /var/lib/apt/lists/*
 
-# upstream SearXNG source
+# Refresh the cached upstream checkout on each RAMA release.
+COPY VERSION /build/rama/VERSION
 RUN git clone --depth 1 https://github.com/searxng/searxng.git /build/searxng
 
 # RAMA theme sources + build script
