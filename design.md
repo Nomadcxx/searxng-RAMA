@@ -22,8 +22,12 @@ carries the page.
 - **App pages** (`results.html`, `preferences.html`, `stats.html`) — **Workbench
   shell**: top-anchored app bar → content rail → optional side panel. Variation
   knobs: side panel present/absent, rail width, tab strip present/absent.
-  Built. `results` carries the search field in the bar and a side panel;
-  `preferences` / `stats` use the plain bar (`page_with_header.html`) and no panel.
+  Results use a pill search field, underlined category tabs and a filter disclosure.
+  Keep selected categories visible when others move under More. On phones,
+  collapse the infobox and put search tools below the results.
+  Preferences use a 192px navigation rail beside a grouped settings panel.
+  Wrap section tabs above the panel on narrow screens. Preferences and Stats
+  share the plain bar (`page_with_header.html`).
   Rail: `--rail-app` (1080px) for forms/prose, 1180px for the results grid.
 - **Content pages** (`info.html`, `404.html`, `new_issue.html`) — **Long Document**:
   single contained prose column, no side panel. `info` built; `404` /
@@ -36,7 +40,7 @@ carries the page.
 | `--ground` / `--ground-2` | `#1e2030` / `#191b28` | page ground |
 | `--surface` / `--surface-2` / `--surface-3` | `#282a3b` / `#313349` / `#3a3c54` | raised surfaces, hover, chips |
 | `--ink` / `--muted` / `--faint` | `#eef2f6` / `#aab4c5` / `#8d99ae` | text ramp |
-| `--accent` | `#ff7282` | **interactive text only** — hover, active, focus ring |
+| `--accent` | `#ff7282` | Capsule, hover, active, focus ring |
 | `--accent-fill` / `--accent-fill-2` | `#e11235` / `#c30a29` | CTA + current-state fills (white label) |
 | `--ok` / `--warn` / `--bad` | `#5fd08a` / `#e6c15a` / `#ff8a65` | semantic, never used as accent |
 | `--line` / `--line-2` | `rgba(255,255,255,.08)` / `.14` | hairlines |
@@ -47,16 +51,16 @@ forks per theme.
 
 ## Typography
 
-- **Mono — JetBrains Mono** (self-hosted): the *search vernacular*. Wordmark, URLs
+- **Mono — JetBrains Mono** (self-hosted): the *search vernacular*. URLs
   and breadcrumbs, engine badges, result counts, kbd hints, form labels.
 - **Body/UI — Inter** (self-hosted): result titles, snippets, prose, controls.
 - No third face. Headings are **roman** — never italic.
-- Result title `1.12rem/1.35` weight 600. Meta `.72–.78rem`. Prose max `64ch`.
+- Result title `1.12rem/1.35` weight 600. Snippet `1rem/1.55`. Meta `.72–.78rem`. Prose max `64ch`.
 
 ## Spacing
 
 4-pt named scale, already in `theme/rama/rama.less` (`--sp-1`…`--sp-10`,
-`--r-sm/md/lg/pill`). Pages use named tokens, never raw values.
+`--r-sm/md/lg/xl/pill`). Pages use named tokens, never raw values.
 
 ## Motion
 
@@ -89,9 +93,11 @@ forks per theme.
 
 ## What pages MUST share
 
-- The `searxng/rama` mono lockup + glyph — **never** the legacy pixel `SEARXNG` PNG.
+- The shared SearXNG Capsule SVG (`theme/rama/templates/wordmark.html`).
+  Set `sear` in `--ink` and `XNG` in `--ground` inside the `--accent` pill.
+  Use a 321px maximum width on Home and 134px in the app bar.
 - One **app bar** (lockup ▸ context ▸ actions). Upstream `#links_on_top` stays hidden.
-- Accent reserved for interaction; ≤5% of any viewport.
+- Reserve accent for the Capsule and interaction, ≤5% of any viewport.
 - The Inter + JetBrains Mono pairing and the type scale above.
 - Button/pill voice, surface layering, hairline language, focus ring.
 

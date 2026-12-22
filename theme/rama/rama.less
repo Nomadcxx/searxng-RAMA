@@ -11,9 +11,7 @@
   --r-sm:8px; --r-md:12px; --r-lg:16px; --r-pill:999px;
   --ease:cubic-bezier(.16,1,.3,1); --dur:.22s;
   --measure:64ch;
-  /* left edge of result TEXT: #results padding + result-card padding + its 1px
-     border. Tabs, filters and the image gallery start here too (one left edge). */
-  --rail-text:calc(var(--sp-5) + var(--sp-4) + 1px);
+  --r-xl:24px; --inset:var(--sp-5); --rail-app:1080px;
 }
 *{box-sizing:border-box}
 html{font-size:16px}
@@ -29,16 +27,11 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 
 /* ================= HOME ================= */
 
-/* our design replaces the upstream top nav (#links_on_top) with the corner cog
-   on home + the rheader actions on results; kill it and any main padding so the
-   hero (and its top glow) start at the true viewport top */
 #links_on_top{display:none}
 #main_index{padding:0;margin:0}
 .home{
-  /* explicit track: an auto track sizes to the hero's 640px max-content and
-     clips the lockup + search field on phones */
-  min-height:100vh;display:grid;place-items:center;grid-template-columns:minmax(0,1fr);padding:var(--sp-8) var(--sp-5);
-  position:relative;overflow:hidden;
+  min-height:100svh;display:grid;place-items:center;grid-template-columns:minmax(0,1fr);
+  padding:var(--sp-10) var(--inset);position:relative;
   background:
     radial-gradient(58% 36% at 50% -4%, rgba(239,35,60,.11), transparent 60%),
     radial-gradient(80% 60% at 50% 120%, rgba(141,153,174,.05), transparent 60%),
@@ -49,69 +42,52 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
   background-image:radial-gradient(var(--line) 1px,transparent 1px);
   background-size:22px 22px;-webkit-mask-image:radial-gradient(60% 50% at 50% 40%,#000,transparent 75%);mask-image:radial-gradient(60% 50% at 50% 40%,#000,transparent 75%);
 }
-.home-inner{position:relative;width:100%;max-width:640px;text-align:center}
-.mark{display:inline-flex;align-items:center;gap:var(--sp-3);margin-bottom:var(--sp-6)}
-.mark .glyph{
-  width:62px;height:62px;border-radius:16px;display:grid;place-items:center;
-  background:linear-gradient(160deg,var(--accent-fill),var(--accent-fill-2));
-  box-shadow:0 6px 22px var(--glow),inset 0 1px 0 rgba(255,255,255,.25);
-}
-.mark .glyph svg{width:33px;height:33px;stroke:#fff}
-.wordmark{font-family:var(--font-mono);font-weight:600;font-size:clamp(2.1rem,7vw,2.85rem);letter-spacing:-.01em;line-height:1;overflow-wrap:anywhere;min-width:0}
-.wordmark b{color:var(--ink);font-weight:700}
-.wordmark .sep{color:var(--accent)}
-.edition{display:block;font-family:var(--font-mono);font-size:.72rem;letter-spacing:.34em;color:var(--faint);margin-top:.45rem;text-transform:uppercase}
-.tag{color:var(--muted);font-size:1rem;margin:0 0 var(--sp-6);-webkit-text-wrap:balance;text-wrap:balance}
+.home-inner{position:relative;width:100%;max-width:720px;text-align:center}
+.home h1{margin:0 0 var(--sp-8)}
+.wordmark{display:block;width:100%;height:auto}
+.home .wordmark{width:min(321px,86%);margin:auto}
+.home-settings,.appbar-actions a{
+  width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:var(--muted)}
+.home-settings{
+  position:absolute;inset-block-start:var(--sp-4);inset-inline-end:var(--sp-4);
+  background:var(--surface);border:1px solid var(--line-2)}
+.home-settings:hover,.appbar-actions a:hover{background:var(--surface-2);color:var(--ink)}
+.home-settings svg,.appbar-actions svg,.filters svg{width:22px;height:22px}
 
-/* the search box — real classes: #search .search_box #q #send_search #clear_search */
-#search{width:100%}
+/* Shared query field and app bar */
+#search{width:100%;padding:0;margin:0}
+#main_results #search,.appbar-plain{max-width:1180px;margin-inline:auto;padding-inline:var(--inset)}
+.appbar{display:flex;align-items:center;gap:var(--sp-5);padding-block:var(--sp-4);width:100%}
+.appbar-mark{width:134px;min-width:0}
+.appbar-actions{margin-inline-start:auto;display:flex;gap:var(--sp-1)}
+#search #search_view{padding:0;min-width:0}
+.appbar #search_view{flex:1;max-width:42rem}
 .search_box{
-  display:flex;align-items:center;gap:var(--sp-2);
-  background:var(--surface);border:1px solid var(--line-2);border-radius:var(--r-pill);
-  padding:.5rem .5rem .5rem 1.15rem;position:relative;
-  box-shadow:0 8px 30px rgba(0,0,0,.35);
-  transition:border-color var(--dur) var(--ease),box-shadow var(--dur) var(--ease);
-}
-.search_box:focus-within{border-color:var(--accent);box-shadow:0 0 0 4px var(--glow),0 8px 30px rgba(0,0,0,.4)}
-.search_box .lead{width:20px;height:20px;stroke:var(--faint);flex:0 0 auto}
-#q{
-  flex:1;min-width:0;background:none;border:0;outline:0;color:var(--ink);
-  font-size:1.05rem;padding:.55rem 0;
-}
-#q::placeholder{color:var(--faint)}
-/* real markup: #clear_search / #send_search wrap an ion-icon in a .hide_if_nojs
-   span (icon, JS on) + a .show_if_nojs text span (fallback). Size to the icon
-   only and centre it — no phantom label width. */
-#clear_search{width:40px;height:40px;border-radius:50%;color:var(--muted);display:grid;place-items:center;flex:0 0 auto;padding:0}
-#clear_search:hover{background:var(--surface-2);color:var(--ink)}
-/* the icon's wrapper is a bare <span> (upstream moved .hide_if_nojs onto the
-   button itself) — as an inline line box it dropped the icon 5.6px low */
-#clear_search>span{display:grid;place-items:center;line-height:0}
-#clear_search .show_if_nojs{display:none}
-#clear_search svg,#clear_search .ionicon{width:16px;height:16px}
-/* upstream drops the outline on the search-box buttons; design.md wants an
-   instant ring on every control */
+  display:flex;align-items:center;gap:var(--sp-1);position:relative;max-width:none;
+  background:var(--surface-2);border:1px solid var(--line-2);border-radius:var(--r-pill);
+  padding:var(--sp-1);padding-inline-start:var(--sp-5);box-shadow:none}
+.home .search_box{padding:var(--sp-2);padding-inline-start:var(--sp-5);background:var(--surface);box-shadow:0 6px 24px #0001}
+.search_box:focus-within{outline:2px solid var(--accent);outline-offset:1px}
+#q{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--ink);font:1.05rem var(--font-ui);padding:0;height:48px}
+#q::placeholder{color:var(--muted);opacity:1}
+#q:placeholder-shown+#clear_search{display:none}
+#clear_search,#send_search{
+  width:48px;height:48px;flex:none;padding:0;border-radius:var(--r-pill);
+  display:grid;place-items:center;background:none;color:var(--muted)}
+#clear_search:hover{background:var(--ground);color:var(--ink)}
+#clear_search>span,#send_search .hide_if_nojs{display:grid;place-items:center;line-height:0}
 .search_box #clear_search:focus-visible,.search_box #send_search:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-#send_search{
-  width:44px;height:44px;min-width:44px;padding:0;border-radius:var(--r-pill);flex:0 0 auto;
-  background:linear-gradient(160deg,var(--accent-fill),var(--accent-fill-2));color:#fff;
-  display:grid;place-items:center;
-  box-shadow:0 4px 16px var(--glow);transition:transform var(--dur) var(--ease),filter var(--dur) var(--ease)}
-#send_search:hover{filter:brightness(1.08)}
-#send_search:active{transform:translateY(1px)}
-#send_search .hide_if_nojs{display:grid;place-items:center;line-height:0}
+#send_search,.search_filters button:last-child{
+  background:linear-gradient(160deg,var(--accent-fill),var(--accent-fill-2));color:#fff}
+#send_search:hover,.search_filters button:last-child:hover{background:var(--accent-fill-2);color:#fff}
 #send_search .show_if_nojs{display:none}
-#send_search svg,#send_search .ionicon{width:20px;height:20px}
+.no-js #send_search{width:auto;max-width:55%;padding-inline:var(--sp-3);font-size:.95rem;white-space:normal;overflow-wrap:anywhere;height:auto;min-height:48px}
+#clear_search svg,#send_search svg{width:22px;height:22px}
+#main_results #q:placeholder-shown~#send_search{margin:0}
 
-/* autocomplete — real markup: .search_box > div.autocomplete(.open) > ul > li
-   (li.active = keyboard selection). Upstream gives it no top/left: it sits at
-   its STATIC position plus a 3.5rem margin. Inside our centred flex .search_box
-   that static position is vertically centred, so the open panel covered the
-   field (and ran off-screen above the sticky bar). Anchor it explicitly: flush
-   under the box, same width, scrolls rather than overflowing the viewport. */
-/* insets measure from the padding box: -1px cancels .search_box's 1px border so
-   the panel's edges line up with the bar's */
+/* Anchor suggestions to the outside of the pill and hide the empty list on focus. */
 .search_box .autocomplete{top:calc(100% + var(--sp-2));left:-1px;right:-1px;width:auto;max-width:none;margin:0}
+.search_box .autocomplete:not(:has(li)){display:none}
 .search_box .autocomplete.open{
   margin:0;max-height:min(24rem,55vh);padding:var(--sp-1) 0;
   background:var(--surface);color:var(--ink);border:1px solid var(--line-2);border-radius:var(--r-md);
@@ -120,189 +96,132 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .appbar .search_box .autocomplete>ul>li{padding-inline:.9rem} /* line up with the bar's input text */
 .search_box .autocomplete>ul>li.active,.search_box .autocomplete>ul>li:hover{background:var(--surface-2);color:var(--ink)}
 
-/* categories — real classes: .search_categories .category .category_name */
-.search_categories{display:flex;flex-wrap:wrap;gap:var(--sp-2);justify-content:center;margin-top:var(--sp-5)}
-/* real markup: .category (div) > hidden checkbox + <label> (icon + .category_name).
-   Style the div as a compact pill; the label carries the icon+name flex row. */
-/* shared: hide the real checkbox, lay the label out as icon + name */
-.category{margin:0;padding:0;background:none;border:0}
-.category input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
-.category label,.category .tooltips{display:inline-flex;align-items:center;gap:.4rem;color:inherit;cursor:pointer;margin:0}
-.category .category_name{font-family:var(--font-mono);line-height:1}
-.category svg,.category .ionicon{width:14px;height:14px;stroke:currentColor;padding:0}
-/* upstream hides the category checkboxes with display:none, which also drops
-   them from the tab order — the home hint promises "Tab to browse categories"
-   and the chips were mouse-only. Visually hidden but focusable instead; Space
-   toggles, and the ring lands on the visible chip. */
-.search_categories .category_checkbox{position:relative}
-.search_categories .category_checkbox input[type="checkbox"]{display:block;position:absolute;inset:0;width:1px;height:1px;opacity:0;pointer-events:none}
-.search_categories .category_checkbox input:focus-visible+label{outline:2px solid var(--accent);outline-offset:2px}
-/* the chips live in #categories_container, not #categories — the gap on the
-   outer box never reached them, so the pills touched */
-.search_categories #categories_container{display:flex;flex-wrap:wrap;gap:var(--sp-2);justify-content:center}
+/* Keep native controls in the tab order. Draw focus on the visible label. */
+input.toggle[type="checkbox"],.category_checkbox input[type="checkbox"],.tabs>input[type="radio"]{
+  position:absolute;width:1px;height:1px;margin:0;border:0;opacity:0;pointer-events:none}
+.category_checkbox input[type="checkbox"],.tabs>input[type="radio"]{display:block}
+#main_preferences .category{margin:0}
+.toggle:focus-visible+label,.category_checkbox input:focus-visible+label,.tabs>input:focus-visible+label{
+  outline:2px solid var(--accent);outline-offset:2px}
+#main_index #categories,#main_results #categories{width:auto;overflow:visible}
+#main_index #categories_container,#main_results #categories_container,#main_preferences #categories_container{
+  display:flex;flex-wrap:wrap;width:auto;gap:var(--sp-2)}
+.home #categories_container{justify-content:center;margin-top:var(--sp-5)}
+.category{margin:0;max-width:100%}
+.category label,.category-row button.category,.toggle+label,.filters summary,.search_filters button{
+  display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-2);cursor:pointer;
+  margin:0;min-height:44px;font:500 .875rem/1.35 var(--font-ui);color:var(--muted)}
+.category label,#main_preferences .category label{
+  padding:var(--sp-2) var(--sp-4)!important;border:1px solid var(--line-2);border-radius:var(--r-md)}
+.category .category_name{overflow-wrap:anywhere}
+.category label svg,.category-row button.category svg{display:block;flex:none;width:18px;height:18px;padding:0}
+.category label:hover,.category-row button.category:hover,.toggle+label:hover,.filters summary:hover,.search_filters button:first-of-type:hover{
+  background:var(--surface-2);color:var(--ink)}
+.category_checkbox input[type="checkbox"]:checked+label,#main_preferences .category input[type="checkbox"]:checked+label{
+  background:var(--surface-2);color:var(--ink);border:1px solid var(--accent)}
+:is(.home,#main_preferences) .category input:checked+label svg{display:none}
+:is(.home,#main_preferences) .category input:checked+label::before{
+  content:"";width:13px;height:7px;border:solid currentColor;border-width:0 0 2px 2px;transform:rotate(-45deg) translateY(-2px)}
 
-/* HOME — chips. The pill lives on the LABEL so the box always wraps its own
-   content (putting it on the .category div clipped the text). */
-.home .category label{
-  padding:.4rem .8rem;border-radius:var(--r-pill);
-  background:var(--surface);border:1px solid var(--line);border-bottom-width:1px;
-  color:var(--muted);font-family:var(--font-mono);font-size:.74rem;
-  transition:color var(--dur) var(--ease),border-color var(--dur) var(--ease),background var(--dur) var(--ease)}
-.home .category label:hover{color:var(--ink);border-color:var(--line-2);background:var(--surface-2)}
-.home .category input:checked+label{color:var(--ink);border-color:var(--accent);background:color-mix(in srgb,var(--accent-fill) 16%,var(--surface))}
-
-/* RESULTS APP BAR — a real tab strip, not chips: muted label, accent text +
-   accent underline when selected (upstream's own pattern, restyled). */
-/* spacing on the container, not per-tab margins (upstream zeroes those with
-   !important on mobile) */
-.appbar-tabs .category label{
-  padding:.55rem .15rem;border-bottom:2px solid transparent;border-radius:0;background:none;
-  color:var(--muted);font-family:var(--font-mono);font-size:.78rem;
-  transition:color var(--dur) var(--ease),border-color var(--dur) var(--ease)}
-.appbar-tabs .category label:hover{color:var(--ink)}
-.appbar-tabs .category input:checked+label{color:var(--accent);border-bottom-color:var(--accent)}
-/* the no-JS / search_on_category_select markup renders <button.category_button>
-   instead of checkbox+label — mirror the tab voice onto the real DOM (rule #3). */
-.appbar-tabs .category_button{
-  gap:.4rem;padding:.55rem .15rem;border-bottom:2px solid transparent;background:none;
-  color:var(--muted);font-family:var(--font-mono);font-size:.78rem;text-transform:none;
-  transition:color var(--dur) var(--ease),border-color var(--dur) var(--ease)}
-.appbar-tabs .category_button svg{padding:0;width:14px;height:14px;stroke:currentColor}
-.appbar-tabs .category_button:hover{color:var(--ink)}
-.appbar-tabs .category_button.selected,.appbar-tabs .category_button:active{color:var(--accent);border-bottom-color:var(--accent)}
-.hint{margin-top:var(--sp-6);font-family:var(--font-mono);font-size:.76rem;color:var(--faint)}
-/* keyboard shortcuts mean nothing on a touch screen */
-@media (hover:none){.hint{display:none}}
-/* always-reachable settings on the home view */
-.home-settings{
-  position:fixed;right:1.25rem;bottom:1.25rem;z-index:30;width:46px;height:46px;border-radius:50%;
-  display:grid;place-items:center;background:var(--surface);border:1px solid var(--line-2);color:var(--muted);
-  box-shadow:0 6px 20px rgba(0,0,0,.35);transition:color var(--dur) var(--ease),border-color var(--dur) var(--ease),transform var(--dur) var(--ease)}
-.home-settings:hover{color:var(--ink);border-color:var(--accent);transform:translateY(-2px)}
-.home-settings svg{width:22px;height:22px;stroke:currentColor}
-.hint kbd{background:var(--surface);border:1px solid var(--line-2);border-bottom-width:2px;border-radius:6px;padding:.05rem .4rem;color:var(--muted);font-size:inherit}
-
-/* ================= APP BAR (shared: results / preferences / stats) =========
-   Markup comes from our forked simple/search.html — a flat bar, not upstream's
-   #search_header grid. Reset the upstream form centring first so the bar can
-   own the layout. */
-#search{display:block;width:100%;margin:0;padding:0}
-.appbar{
-  position:sticky;top:0;z-index:20;background:var(--ground);
-  background:color-mix(in srgb,var(--ground) 88%,transparent);
-  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
-  border-bottom:1px solid var(--line);
-  display:flex;align-items:center;gap:var(--sp-4);
-  padding:var(--sp-3) var(--sp-5);
+/* Category tabs wrap when expanded. The active category stays visible. */
+.appbar-tabs{position:relative;width:100%}
+.category-row{
+  display:flex;flex-wrap:wrap;align-items:start;gap:0 var(--sp-1);min-height:48px;
+  border-bottom:1px solid var(--line-2);padding-inline-end:9rem}
+/* Let More wrap with the tabs instead of squeezing translated labels. */
+#main_results .category-row #categories,#main_results .category-row #categories_container{display:contents}
+.category-row .category label,.category-row button.category,.category-row .toggle+label{
+  min-height:48px;padding:var(--sp-2)!important;border:0;border-radius:var(--r-md) var(--r-md) 0 0}
+.category-row .category input[type="checkbox"]:checked+label,.category-row button.category.selected{
+  color:var(--accent);border:0;box-shadow:inset 0 -3px var(--accent);background:none}
+.category-row .toggle+label{order:1;flex:none}
+.toggle,.toggle+label{display:none}
+.toggle+label::after,#sidebar summary::after{
+  content:"";width:8px;height:8px;flex:none;border:solid currentColor;border-width:0 1.5px 1.5px 0;
+  transform:translateY(-2px) rotate(45deg)}
+.toggle:checked+label::after,#sidebar details[open]>summary::after{transform:translateY(2px) rotate(225deg)}
+@media(max-width:73rem){
+  .category-row:has(.category:nth-child(6)) .toggle{display:block}
+  .category-row:has(.category:nth-child(6)) .toggle+label{display:inline-flex}
+  #more-categories:not(:checked)~#categories .category:nth-child(n+6):not(.selected,:has(:checked)){display:none}
 }
-.appbar-mark{display:inline-flex;align-items:center;gap:.6rem;flex:0 0 auto}
-.appbar-mark .glyph{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(160deg,var(--accent-fill),var(--accent-fill-2))}
-.appbar-mark .glyph svg{width:17px;height:17px;stroke:#fff}
-.appbar-mark .rwm{font-family:var(--font-mono);font-weight:600;font-size:1rem;white-space:nowrap}
-.appbar-mark .rwm b{color:var(--ink);font-weight:700}
-.appbar-mark .rwm .sep{color:var(--accent)}
-.appbar #search_view{flex:1;min-width:0;max-width:640px}
-.appbar .search_box{padding:.25rem .25rem .25rem .9rem;box-shadow:none;border-radius:var(--r-md)}
-.appbar .search_box:focus-within{box-shadow:0 0 0 3px var(--glow)}
-.appbar #q{font-size:.95rem;padding:.4rem 0}
-.appbar #send_search{width:36px;height:36px;min-width:36px}
-.appbar #clear_search{width:32px;height:32px}
-.appbar-actions{margin-left:auto;display:flex;gap:.35rem;flex:0 0 auto}
-.appbar-actions a{width:38px;height:38px;border-radius:9px;display:grid;place-items:center;color:var(--muted);transition:background var(--dur) var(--ease),color var(--dur) var(--ease)}
-.appbar-actions a:hover{background:var(--surface);color:var(--ink)}
-.appbar-actions svg,.appbar-actions .ionicon{width:19px;height:19px}
+@media(max-width:50rem){
+  .category-row:has(.category:nth-child(3)) .toggle{display:block}
+  .category-row:has(.category:nth-child(3)) .toggle+label{display:inline-flex}
+  #more-categories:not(:checked)~#categories .category:nth-child(n+3):not(.selected,:has(:checked)){display:none}
+  .category-row #categories svg{display:none}
+  .category-row{padding-inline-end:4rem}
+  .filters summary span{display:none}
+}
 
-/* tab strip + filters sit under the bar, aligned to the results rail */
-.appbar-tabs{border-bottom:1px solid var(--line);padding:0}
-.appbar-tabs #categories{justify-content:flex-start;margin:0;padding:.35rem var(--rail-text);border:0}
-.appbar-tabs #categories_container{justify-content:flex-start;gap:0 var(--sp-4)}
-.search_filters{display:flex;justify-content:flex-start;flex-wrap:wrap;gap:var(--sp-3);padding:.5rem var(--rail-text);width:100%;max-width:100%}
-/* selects: upstream draws the arrow as a fixed-colour SVG (near-black on our dark
-   surfaces) inside a 2rem transparent right border. Hairline box + a CSS chevron
-   in --muted so it follows every palette. `html` prefix matches upstream's
-   `html.theme-dark select` weight. */
+.filters summary{
+  position:absolute;top:0;inset-inline-end:0;min-width:48px;min-height:48px;
+  padding-inline:var(--sp-2);border-radius:var(--r-pill);list-style:none}
+.filters summary::-webkit-details-marker,#sidebar summary::-webkit-details-marker{display:none}
+.filters summary b{color:var(--accent)}
+.filters[open] summary{background:var(--surface-2);color:var(--ink)}
+#main_results #search .search_filters{
+  display:flex;flex-wrap:wrap;align-items:end;gap:var(--sp-3);overflow:visible;
+  min-width:0;width:100%;margin:var(--sp-3) 0 0;padding:var(--sp-4);
+  border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface)}
+.search_filters label{flex:1 1 12rem;min-width:0;color:var(--muted);font:.8rem var(--font-mono)}
+.search_filters button{padding-inline:var(--sp-4);border-radius:var(--r-pill)}
 html .search_filters select,html #main_preferences select:not([multiple]){
-  border:1px solid var(--line);border-radius:var(--r-md);padding:.3rem 2rem .3rem .65rem;
-  background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
-  background-position:calc(100% - 15px) 55%,calc(100% - 10px) 55%;
-  background-size:5px 5px;background-repeat:no-repeat;background-origin:padding-box}
-/* a native select sizes to its LONGEST option (language names), not the chosen
-   one — cap it so "Auto-detect" isn't a 290px box */
-html .search_filters select{background-color:var(--surface);color:var(--muted);font-family:var(--font-mono);font-size:.78rem;width:auto;max-width:min(100%,15rem);text-overflow:ellipsis}
-/* upstream's toolkit `select` carries z-index:100 and `padding:.2rem!important`.
-   As flex items the filters then stack above the sticky app bar (z 20) — they
-   painted over the open autocomplete panel — and the !important padding ate the
-   room reserved for the chevron. */
-html .search_filters select{z-index:auto;padding:.3rem 2rem .3rem .65rem!important}
-html .search_filters select:hover{border-color:var(--line-2);color:var(--ink)}
+  appearance:auto;background:var(--surface);color:var(--ink);border:1px solid var(--line-2);
+  border-radius:var(--r-md);min-height:48px;width:100%;font:1rem var(--font-ui);
+  padding:var(--sp-2)!important;margin:0;z-index:auto}
+html .search_filters select{display:block;margin-top:var(--sp-2)}
+html .search_filters select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
-/* result rows — real classes: article.result .url_header .url_wrapper h3 .content .engines */
-/* results shell — centred Workbench rail + side panel, replacing upstream's
-   fixed `#results{margin-left:10rem}`. Tabs/filters align to the same rail. */
-#results{
-  max-width:1180px;margin:0 auto;padding:var(--sp-5) var(--sp-5) var(--sp-10);
-  display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:var(--sp-8);align-items:start;
-}
-.appbar-tabs #categories,.search_filters{max-width:1180px;margin-inline:auto;width:100%}
-/* rail and panel both start at the top row — otherwise an empty answers/corrections
-   slot takes row 1 and pushes the results column down. */
-#results:not(.only_template_images)>#urls{grid-column:1;grid-row:1}
-#results:not(.only_template_images)>#sidebar{grid-column:2;grid-row:1}
+/* Keep upstream's named areas for answers and corrections. Match the
+   specificity of its optional centered layout as well as its mobile grid. */
+body.results_endpoint #main_results div#results,
+.center-alignment-yes #main_results div#results:not(.image-detail-open){
+  width:100%;max-width:1180px;margin:0 auto;padding:var(--sp-5) var(--inset) var(--sp-10);
+  grid-template:"corrections sidebar" auto "answers sidebar" auto "urls sidebar" 1fr "pagination sidebar" auto
+    / minmax(0,1fr) 320px;
+  gap:0 var(--sp-6);align-items:start}
+#main_results #results #urls{min-width:0;margin:0}
+body.results_endpoint #main_results div#results.only_template_images{
+  grid-template:"corrections" auto "answers" auto "urls" 1fr "pagination" auto "sidebar" auto / minmax(0,1fr)}
+#results.only_template_images #sidebar-tools{margin-top:var(--sp-5)}
+.results_endpoint #main_results div#results.image-detail-open{margin-inline:0}
 
-#urls{display:flex;flex-direction:column;gap:var(--sp-2);min-width:0}
-/* Images tab: upstream turns #results into its own single-column named-area grid
-   (sidebar row above urls) and wraps the gallery in #urls. The two-column
-   placements above are therefore scoped to non-image results — applied here they
-   pushed #sidebar into an implicit column squeezed to min-content (the response
-   time rendered one letter per line). Our column-flex rail default would also
-   stack tiles vertically full-width; row direction restores the masonry flow. */
-#results.only_template_images>#urls{flex-direction:row}
-/* upstream pins the images grid to its own fixed side margins (off-centre, 40px
-   left of the tabs). Same weight as its rule so the rail wins: centred, and the
-   first thumbnail starts on --rail-text (tiles carry .25rem margin + .5rem pad). */
-#main_results div#results.only_template_images{margin:var(--sp-4) auto 0;max-width:1180px}
-#results.only_template_images>#urls{padding-left:calc(var(--sp-4) + 1px - .75rem)}
-/* response time: a single meta line on the rail, not a hairline-boxed band */
-#results.only_template_images>#sidebar{padding-left:calc(var(--sp-4) + 1px)}
-#results.only_template_images .sidebar-collapsible{border-top:0;padding-bottom:0}
-#results.only_template_images #sidebar-end-collapsible{display:none}
-#results.only_template_images #sidebar summary{margin:0;padding-top:0;min-height:24px;display:flex;align-items:center}
-article.result-images span.title,article.result-images span.source{font-size:.78rem}
-article.result-images span.source{font-family:var(--font-mono);font-size:.72rem}
-/* Broken thumbnails: browsers paint the alt text at the img's own size and
-   colour, so a failed tile became a full-width accent-pink text row. Cap the
-   box to a tile and degrade to a neutral placeholder. */
+/* Retain the upstream image viewer, including its keyboard and swipe controls. */
+#main_results div#results.only_template_images #urls,.template_group_images{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(min(16rem,100%),1fr));gap:var(--sp-5)}
+#main_results div#results.only_template_images #urls::after,.template_group_images::after{content:none}
+.template_group_images{margin-block:var(--sp-4)}
+article.result-images{min-width:0;margin:0;padding:0 0 var(--sp-8);height:auto}
+article.result-images>a{display:block;height:auto}
+article.result-images>a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 article.result-images img.image_thumbnail{
-  max-width:min(100%,340px);overflow:hidden;
-  color:var(--muted);font-size:.72rem;background:var(--surface-2)}
+  display:block;aspect-ratio:1.5;width:100%;height:auto;overflow:hidden;border-radius:var(--r-lg);
+  color:var(--muted);font-size:.78rem;background:var(--surface-2)}
+article.result-images span.title{font-size:.9rem;color:var(--ink)}
+article.result-images span.source{font: .75rem var(--font-mono);color:var(--muted)}
+@media(max-width:36rem){
+  #main_results div#results.only_template_images #urls,.template_group_images{
+    grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-3)}
+  article.result-images img.image_thumbnail{aspect-ratio:1.15}
+}
 
-/* ONE LEFT EDGE (design.md non-negotiable #2). Upstream floats a.thumbnail_link
-   left, so the snippet wraps underneath the image and the column goes ragged.
-   Grid instead: every text element shares column 1; media sits in column 2 and
-   text never wraps around it. Explicit rows let the media span the row block.
-   Image-tab tiles (article.result-images) keep upstream's block/flow layout —
-   the card grid would force them full-width and stretch every thumbnail. */
+/* Result text stays in column one. Thumbnails never interrupt the snippet. */
 .result:not(.result-images){
   display:grid;
   grid-template-columns:minmax(0,1fr) auto;
   grid-template-rows:auto auto auto auto;
   column-gap:var(--sp-4);
-  padding:var(--sp-4);border-radius:var(--r-md);border:1px solid transparent;
-  transition:background var(--dur) var(--ease),border-color var(--dur) var(--ease),transform var(--dur) var(--ease);
-}
-/* upstream's tablet/phone layout adds a side margin to each result, pushing the
-   text 7px off the rail the tabs and filters share */
-#main_results #urls .result:not(.result-images){margin-inline:0}
+  padding:var(--sp-5) 0;border:0;border-radius:0;border-bottom:1px solid var(--line-2);
+  width:100%;margin:0;background:transparent;overflow-wrap:anywhere}
+#urls>.result:not(.result-images):first-child{padding-top:0}
 .result>*{grid-column:1;min-width:0}
-.result>.thumbnail_link{grid-column:2;grid-row:1/-1;align-self:start;float:none;margin:0}
-/* Match upstream's `.result a.thumbnail_link img.thumbnail` specificity so our
-   fixed box wins (it sets height:unset). A thumbnail that fails to load must not
-   collapse to zero height and shift the row. */
+.result a.thumbnail_link{grid-column:2;grid-row:1/-1;align-self:start;float:none;margin:0;width:112px;aspect-ratio:1;border-radius:var(--r-lg)}
 .result a.thumbnail_link img.thumbnail{
-  width:104px;height:104px;max-width:none;object-fit:cover;
+  width:100%;height:100%;max-width:none;object-fit:cover;
   border-radius:var(--r-sm);display:block;margin:0;background:var(--surface-2)}
 .result .break{display:none} /* upstream float clearfix — an empty grid row here */
-.result:hover{background:var(--surface);border-color:var(--line);transform:translateY(-1px)}
+
 .url_header{display:flex;align-items:center;gap:.5rem;margin-bottom:.35rem}
 .favicon{width:18px;height:18px;border-radius:5px;background:var(--surface-2);display:grid;place-items:center;flex:0 0 auto;font-family:var(--font-mono);font-size:10px;color:var(--muted)}
 /* the URL is meta, not a second title: upstream's `.result .url_wrapper` (1rem,
@@ -312,36 +231,39 @@ article.result-images img.image_thumbnail{
 .result .url_wrapper{font-family:var(--font-mono);font-size:.78rem;color:var(--faint);display:flex;min-width:0}
 .result .url_wrapper .url_i1{color:var(--muted)}
 .url_wrapper span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.result .url_wrapper .url_i1,.result .url_wrapper .url_o2 .url_i2{display:inline-block;max-width:100%;vertical-align:bottom;float:none}
 .result h3{margin:0 0 .3rem;font-size:1.12rem;line-height:1.35;font-weight:600}
 /* upstream sets size (1.1em) and weight (normal) on the LINK, overriding the h3 */
 .result h3 a{font-size:inherit;font-weight:inherit;color:var(--ink);transition:color var(--dur) var(--ease);text-decoration-color:transparent;text-underline-offset:3px}
+.result h3 a:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .result:hover h3 a,.result h3 a:hover{color:var(--accent);text-decoration:underline;text-decoration-color:var(--accent)}
-/* upstream line-height 1.24 is cramped for body text; 58ch keeps lines ~70 chars */
-.result .content{margin:0;color:var(--muted);font-size:.92rem;line-height:1.55;max-width:58ch}
+/* upstream line-height 1.24 is cramped for body text */
+.result .content{margin:0;color:var(--muted);font-size:1rem;line-height:1.55;max-width:var(--measure)}
 /* meta line sits with its result, left-aligned (upstream floats it right) */
 .result .engines{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.6rem;align-items:center;float:none;justify-content:flex-start}
 .result .engines span{font-family:var(--font-mono);font-size:.72rem;letter-spacing:.02em;color:var(--muted);background:var(--surface-2);border:1px solid var(--line);padding:.1rem .45rem;border-radius:var(--r-sm)}
 .result .cache_link{color:var(--faint);font-family:var(--font-mono);font-size:.72rem!important;margin-left:.2rem}
 .result .cache_link:hover{color:var(--accent)}
 
-/* side panel — REAL markup: #sidebar > #result_count, #infoboxes
-   (details.sidebar-collapsible > summary.title), #suggestions, #search_url … */
-#sidebar{display:flex;flex-direction:column;gap:var(--sp-4);min-width:0;margin:0;padding:0}
-#sidebar>*{margin:0}
-#sidebar #result_count{font-family:var(--font-mono);font-size:.72rem;color:var(--faint)}
-/* panel styling on the TOP level only — #infoboxes wraps a <details>, so styling
-   both nests one bordered box inside another. */
-#sidebar>#infoboxes,#sidebar>#suggestions,#sidebar>#search_url,#sidebar>#apis,#sidebar>details{
-  background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:var(--sp-4)}
-#sidebar #infoboxes details,#sidebar #infoboxes .infobox{background:none;border:0;padding:0;margin:0}
-#sidebar summary{
-  font-family:var(--font-mono);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;
-  color:var(--faint);cursor:pointer;list-style:none;margin:0 0 .5rem}
-#sidebar summary::-webkit-details-marker{display:none}
+/* Sidebar tools move below pagination on narrow screens. */
+#main_results #results #sidebar,#sidebar-tools{
+  display:flex;flex-direction:column;gap:var(--sp-4);min-width:0;margin:0;padding:0}
+#sidebar-tools{gap:0;background:var(--surface);border:1px solid var(--line-2);border-radius:var(--r-xl);padding:var(--sp-2) var(--sp-4)}
+#sidebar-tools>:first-child details{border:0}
+#sidebar #suggestions form{max-width:100%}
+#sidebar #result_count{font: .78rem var(--font-mono);color:var(--muted)}
+#infoboxes{
+  background:var(--surface);border:1px solid var(--line-2);border-radius:var(--r-xl);padding:var(--sp-5);margin:0}
+#sidebar #infoboxes .infobox{background:none;border:0;padding:0;margin:0}
+#sidebar .sidebar-collapsible{padding:0;border-color:var(--line-2)}
+#sidebar summary.title,#sidebar .toggle+label{
+  justify-content:space-between;min-height:48px;padding:0;margin:0;list-style:none;
+  color:var(--muted);font:500 .875rem/1.4 var(--font-ui);cursor:pointer}
+#sidebar summary.title{display:flex;align-items:center}
 /* reserve the image box before it loads: on mobile the infobox sits ABOVE the
    results, so an unsized image pushed every result down when it arrived.
    scale-down letterboxes logos without upscaling them. */
-#sidebar .infobox img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:scale-down;background:var(--surface-2);border-radius:var(--r-sm)}
+#sidebar .infobox img{display:block;float:none;width:100%;height:auto;aspect-ratio:16/10;object-fit:scale-down;background:var(--surface-2);border-radius:var(--r-sm)}
 /* attribute rows: mono meta label over the value, not bold label-colon-value */
 /* upstream lays each dl out inline — stack instead, or the small mono label and
    the larger value fight over one baseline */
@@ -349,7 +271,7 @@ article.result-images img.image_thumbnail{
 #sidebar .infobox .attributes dt{display:block;font-family:var(--font-mono);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;font-weight:400;color:var(--faint)}
 #sidebar .infobox .attributes dd{margin:0;color:var(--ink);font-size:.88rem;line-height:1.45}
 #sidebar .infobox h1,#sidebar .infobox h2,#sidebar .infobox h3,#sidebar .infobox h4{
-  margin:.2rem 0 .5rem;font-size:1.05rem;color:var(--ink);font-weight:600}
+  margin:.2rem 0 .5rem;font-size:1.25rem;color:var(--ink);font-weight:600}
 #sidebar p{margin:0 0 .6rem;color:var(--muted);font-size:.88rem}
 #sidebar a{color:var(--accent)}
 /* infobox source links: real markup is .infobox .urls > ul > li.url > bdi > a.
@@ -369,28 +291,24 @@ article.result-images img.image_thumbnail{
 
 /* pagination — real id: #pagination .page_number */
 #pagination{display:flex;justify-content:center;gap:.35rem;margin-top:var(--sp-8);flex-wrap:wrap}
-#pagination .page_number,#pagination .page_number_current{
+#pagination .numbered_pagination{gap:var(--sp-1);flex-wrap:wrap;overflow:visible}
+#pagination input.page_number,#pagination input.page_number_current{
   min-width:38px;height:38px;padding:0 .5rem;border-radius:9px;display:inline-grid;place-items:center;
   background:var(--surface);border:1px solid var(--line);color:var(--muted);font-family:var(--font-mono);font-size:.85rem;
   transition:all var(--dur) var(--ease);font-variant-numeric:tabular-nums}
-#pagination .page_number:hover{color:var(--ink);border-color:var(--line-2)}
-#pagination .page_number_current{background:linear-gradient(160deg,var(--accent-fill),var(--accent-fill-2));color:#fff;border-color:transparent}
+#pagination input.page_number{color:var(--muted)!important;text-decoration:none}
+#pagination input.page_number:hover{color:var(--ink)!important;border-color:var(--line-2)}
+#pagination input.page_number_current{background:linear-gradient(160deg,var(--accent-fill),var(--accent-fill-2));color:#fff;border-color:transparent}
 
 /* no-results panel: upstream paints .dialog-error-block as a solid crimson
    slab — half the viewport in fill, links unreadable. design.md: fills are for
    CTAs and current state, not messaging. Surface card, bad-colour heading. */
 #main_results .dialog-error-block{
-  background:var(--surface);border:1px solid var(--line-2);border-radius:var(--r-md);
+  overflow-wrap:anywhere;background:var(--surface);border:1px solid var(--line-2);border-radius:var(--r-md);
   color:var(--muted);padding:var(--sp-5);margin:var(--sp-4) 0}
 #main_results .dialog-error-block strong{color:var(--bad);font-size:1.05rem}
 #main_results .dialog-error-block a{color:var(--accent)}
 #main_results .dialog-error-block ul{margin:.4rem 0 0;padding-left:1.2rem}
-
-/* reveal on load */
-/* No entrance animation on results. A reveal that starts at opacity:0 (with
-   `backwards` fill) hides every result until the animation runs — if it doesn't,
-   the page renders blank. Search results must paint immediately; the hover-lift
-   is the only motion this list needs. */
 
 /* upstream shrinks footer p to .9em (10.4px) — under design.md's .72rem meta
    floor. Links get vertical padding to clear the 24px target minimum. */
@@ -399,28 +317,12 @@ footer p{font-size:inherit;margin:0;line-height:1.8}
 footer a{color:var(--muted);display:inline-block;padding:.3rem .1rem}
 footer a:hover{color:var(--accent)}
 
-/* Upstream still ships #search_header rules for its grid; our fork no longer
-   renders that element, so nothing to flatten. */
-
-/* ================= APP PAGES (preferences / stats / info) ==================
-   Workbench shell: the full-bleed app bar from our forked page_with_header.html,
-   then a centred content rail. Upstream sizes this shell at a hard
-   `width:85em` and lays every form row out with floats (legend left, .value
-   left, .description right at 50%) — which is what smeared the form across the
-   viewport with a dead gap down the middle. */
-:root{--rail-app:1080px}
-.appbar-plain{padding-block:var(--sp-3)}
-.page_with_header{width:100%;max-width:none;margin:0}
-/* the legacy pixel SEARXNG PNG — our fork never emits it; belt and braces */
-.page_with_header .logo{display:none}
-/* every child of the shell EXCEPT the bar rides the rail. min-width:0 is load
-   bearing: upstream gives .tabs `min-width:100%`, and min-width beats max-width,
-   so the info page's tab strip would blow straight through the rail. */
-.page_with_header>*:not(.appbar){
-  width:100%;max-width:var(--rail-app);min-width:0;margin-inline:auto;padding-inline:var(--sp-5)}
+/* App pages share one rail, including unwrapped text on the empty stats page. */
+main.page_with_header{
+  width:100%;max-width:var(--rail-app);margin:0 auto;padding-inline:var(--inset);overflow-wrap:anywhere}
+.page_with_header .appbar-plain{padding-inline:0}
 .page_with_header>h1{
-  font-size:1.65rem;font-weight:600;letter-spacing:-.01em;
-  margin:var(--sp-6) auto var(--sp-5)}
+  font-size:1.65rem;font-weight:600;letter-spacing:-.025em;margin:var(--sp-6) auto var(--sp-5)}
 
 /* --- preferences ------------------------------------------------------- */
 /* form owns the footer row: Save left, Back/Reset right (upstream floats them,
@@ -428,52 +330,43 @@ footer a:hover{color:var(--accent)}
 #main_preferences form{
   display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-4) var(--sp-3);
   padding-bottom:var(--sp-8)}
-#main_preferences>form>.tabs{flex:0 0 100%;border-bottom:1px solid var(--line)}
-
-/* tab strip — same voice as the results app bar: muted label, accent text +
-   accent underline when selected. Never touch `display` on .tabs > section:
-   upstream drives panel visibility with `input:checked + label + section`. */
-#main_preferences .tabs{gap:0}
+/* Upstream owns tab selection via input:checked + label + section. */
+#main_preferences .tabs{position:relative;gap:var(--sp-1);min-width:0}
 #main_preferences .tabs>label{
-  order:1;margin:0 var(--sp-5) 0 0;padding:.65rem .1rem;
-  border:0;border-bottom:2px solid transparent;border-radius:0;background:none;
-  font-family:var(--font-mono);font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;
-  color:var(--muted);
-  transition:color var(--dur) var(--ease),border-color var(--dur) var(--ease)}
-#main_preferences .tabs>label:hover{color:var(--ink);border-bottom-color:var(--line-2)}
-/* `~` first, then `+` — same order upstream relies on, so the adjacent (selected)
-   label wins over the blanket reset. */
-html body #main_preferences .tabs>input:checked~label{
-  color:var(--muted);border-bottom-color:transparent;background:none}
-html body #main_preferences .tabs>input:checked+label{
-  color:var(--accent);border-bottom-color:var(--accent);background:none}
-#main_preferences .tabs>section{border-top:0;padding:var(--sp-6) 0;min-width:0}
-/* the engines table is genuinely wide — let it scroll inside its own panel
-   rather than push the page sideways */
-#tab-content-engines{overflow-x:auto}
-
-/* one form row = label | control | help, on a single baseline */
+  display:flex;align-items:center;width:auto;min-height:48px;letter-spacing:normal;text-transform:none;
+  margin:0;padding:var(--sp-2) var(--sp-4);border:0;border-radius:var(--r-pill);
+  font:500 .875rem/1.4 var(--font-ui);color:var(--muted);background:none}
+#main_preferences .tabs>label:hover{color:var(--ink);background:var(--surface-2)}
+html body #main_preferences .tabs>input:checked~label{border:0;color:var(--muted);background:none}
+html body #main_preferences .tabs>input:checked+label{position:relative;color:var(--ink);background:var(--surface-2)}
+#main_preferences .tabs>input:checked+label::before{
+  content:"";position:absolute;inset-inline-start:0;height:18px;width:3px;background:var(--accent);border-radius:var(--r-pill)}
+#main_preferences .tabs>section{width:100%;min-width:0;padding:var(--sp-4) 0 0;border:0}
+#main_preferences form>.tabs>section{
+  padding:var(--inset);border-radius:var(--r-xl);border:1px solid var(--line-2);background:var(--surface)}
+@media(min-width:56rem){
+  #main_preferences form>.tabs{
+    display:grid;grid-template-columns:12rem minmax(0,1fr);column-gap:var(--sp-5);
+    grid-template-rows:repeat(6,max-content) 1fr;align-items:start}
+  #main_preferences form>.tabs>label{grid-column:1}
+  #main_preferences form>.tabs>section{grid-column:2;grid-row:1/-1}
+}
+#tab-content-engines .tabs>section,#tab-content-cookies{overflow-x:auto}
 #main_preferences fieldset{
-  display:grid;grid-template-columns:15rem minmax(0,17rem) minmax(0,1fr);
-  align-items:center;column-gap:var(--sp-5);row-gap:var(--sp-2);
-  margin:0;padding:var(--sp-4) 0;border:0;border-top:1px solid var(--line)}
-#main_preferences fieldset:first-of-type{border-top:0}
-/* upstream floats these; as grid items the float is ignored (verified: the
-   legend stays a grid item and does not become a "rendered legend") */
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,18rem);
+  align-items:center;column-gap:var(--sp-5);row-gap:var(--sp-2);min-width:0;
+  margin:0;padding:var(--sp-5) 0;border:0;border-top:1px solid var(--line-2)}
+#main_preferences fieldset:first-of-type{border-top:0;padding-top:0}
+#main_preferences fieldset:last-child{padding-bottom:0}
 #main_preferences legend{
-  grid-column:1;width:auto;margin:0;padding:0;line-height:1.4;
-  font-family:var(--font-mono);font-size:.78rem;color:var(--ink)}
-#main_preferences .value{grid-column:2;width:auto;margin:0;padding:0}
-/* upstream forces `font-size: inherit !important` here, which lands the control
-   text a step above every label on the page */
+  grid-column:1;width:auto;margin:0;padding:0;font:500 .94rem/1.4 var(--font-mono);color:var(--ink)}
+#main_preferences .value{grid-column:2;grid-row:1/span 2;min-width:0;width:auto;margin:0;padding:0;text-align:end}
 #main_preferences .value select,#main_preferences .value input[type="text"]{
-  width:100%;max-width:100%;margin:0;font-size:.88rem!important}
-/* float:none matters for the .description blocks that sit OUTSIDE a fieldset
-   (the cookies tab notes) — inside one they are grid items and float is already
-   ignored, but upstream floats them right at 50% and they overlap the content. */
+  width:100%;max-width:100%;margin:0;font-size:1rem!important}
 #main_preferences .description{
-  grid-column:3;float:none;width:auto;margin:0;padding:0;max-width:56ch;
-  color:var(--faint);font-size:.82rem;line-height:1.5}
+  grid-column:1;float:none;width:auto;margin:0;padding:0;max-width:56ch;
+  color:var(--muted);font-size:.92rem;line-height:1.5}
+#main_preferences fieldset .search_categories{grid-area:auto / 1 / auto / -1;margin-top:var(--sp-2)}
 /* prose blocks on the cookies / special-queries tabs */
 #main_preferences .tabs>section>p,#main_preferences .tabs>section>h4{
   max-width:var(--measure);margin:0 0 var(--sp-3)}
@@ -487,24 +380,8 @@ html body #main_preferences .tabs>input:checked+label{
   font-family:var(--font-mono);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;
   color:var(--faint)}
 
-/* default-categories row — the home chip voice */
-#main_preferences .category{margin:0}
-#main_preferences .category label{
-  padding:.4rem .8rem;border:1px solid var(--line);border-radius:var(--r-pill);
-  background:var(--surface);color:var(--muted);
-  font-family:var(--font-mono);font-size:.74rem;
-  transition:color var(--dur) var(--ease),border-color var(--dur) var(--ease),background var(--dur) var(--ease)}
-#main_preferences .category label:hover{color:var(--ink);border-color:var(--line-2);background:var(--surface-2)}
-#main_preferences .category input[type="checkbox"]:checked+label{
-  color:var(--ink);border:1px solid var(--accent);
-  background:color-mix(in srgb,var(--accent-fill) 16%,var(--surface))}
-/* the categories row is wider than the control column — let it use the help
-   column too, since it has no description of its own */
-#main_preferences fieldset .search_categories{
-  grid-column:2/-1;justify-content:flex-start;margin:0;gap:var(--sp-2)}
-#main_preferences .search_categories #categories_container{justify-content:flex-start}
-
 /* tables (cookies, engines) */
+#main_preferences table.table_engines{min-width:48rem;overflow-wrap:normal}
 #main_preferences table{width:100%;border-collapse:collapse;font-size:.86rem}
 #main_preferences table th,#main_preferences table td{
   padding:.5rem .6rem;border-top:1px solid var(--line);text-align:left;vertical-align:top}
@@ -514,14 +391,12 @@ html body #main_preferences .tabs>input:checked+label{
 #main_preferences table.cookies td{font-family:var(--font-mono);font-size:.8rem;color:var(--muted)}
 #main_preferences table.cookies td:first-child{color:var(--ink)}
 /* severity cells: upstream paints the whole cell with a solid --color-*-background
-   slab, which reads as an error and spends accent on data. Tint + coloured
-   figure instead, using the semantic tokens (never the accent). */
+   slab, which reads as an error and spends accent on data. Use a coloured
+   figure, using the semantic tokens (never the accent). */
 #main_preferences table td.danger,#main_preferences table td.warning,
 #main_preferences table td.success{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
-#main_preferences table td.danger{
-  color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)}
-#main_preferences table td.warning{
-  color:var(--warn);background:color-mix(in srgb,var(--warn) 12%,transparent)}
+#main_preferences table td.danger{color:var(--bad);background:none}
+#main_preferences table td.warning{color:var(--warn);background:none}
 #main_preferences table td.success{color:var(--ok);background:none}
 /* the support columns are disabled checkboxes used as yes/no marks — "supported"
    is a positive fact, not an interaction */
@@ -594,12 +469,9 @@ input.checkbox-onoff[type="checkbox"]:focus-visible{outline:2px solid var(--acce
 #main_preferences .preferences_back:hover a{color:var(--ink)}
 
 /* --- stats / info ------------------------------------------------------ */
-/* NOTE: with no metrics collected yet, upstream's stats.html emits its empty
-   state as a bare text node (no element), so nothing can select it and it sits
-   outside the rail. Left as-is rather than forking that whole table template —
-   an instance with data renders the <table>, which does ride the rail. */
 #main_stats h2,#main_info h2{font-size:1.15rem;margin:var(--sp-6) 0 var(--sp-3)}
 /* sort headers + engine names are table links: give them a 24px target */
+#main_stats>table.engine-stats{display:block;overflow-x:auto;overflow-wrap:normal}
 #main_stats table a{display:inline-flex;align-items:center;min-height:24px}
 #main_info{padding-bottom:var(--sp-8)}
 #main_info p,#main_info li{color:var(--muted);max-width:var(--measure)}
@@ -619,39 +491,38 @@ input.checkbox-onoff[type="checkbox"]:focus-visible{outline:2px solid var(--acce
 #main_info .info-page h1{font-size:1.65rem;font-weight:600;letter-spacing:-.01em;margin:0 0 var(--sp-5)}
 #main_info .info-page h2{font-size:1.15rem;margin:var(--sp-6) 0 var(--sp-3)}
 
-@media (max-width:820px){
-  /* upstream collapses #results to one column here; our explicit desktop
-     placements would pin #sidebar into an implicit 0-width column (clipped
-     infobox). `order` does nothing on grid items — re-place instead:
-     single column, DOM order (infobox above results, as upstream mobile). */
-  /* must match the desktop selectors' specificity, or they win and the panel
-     lands in a 0-width second column again */
-  #results{grid-template-columns:minmax(0,1fr)}
-  #results:not(.only_template_images)>#urls,
-  #results:not(.only_template_images)>#sidebar{grid-column:1;grid-row:auto}
-  .appbar{flex-wrap:wrap}
+@media(max-width:56rem){
+  body.results_endpoint #main_results div#results,
+  body.results_endpoint #main_results div#results.only_template_images,
+  .center-alignment-yes #main_results div#results:not(.image-detail-open){
+    grid-template:"corrections" auto "answers" auto "count" auto "info" auto "urls" 1fr "pagination" auto "tools" auto / minmax(0,1fr);
+    padding-top:var(--sp-3)}
+  #main_results #results #sidebar{display:contents}
+  #sidebar #result_count{grid-area:count}
+  #sidebar-tools{grid-area:tools;margin-top:var(--sp-5)}
+  #infoboxes{position:relative;grid-area:info;border-radius:var(--r-lg);padding:0 var(--sp-4);margin-bottom:var(--sp-4)}
+  #sidebar #show-info{display:block}
+  #sidebar #show-info+label{display:flex;justify-content:start;color:var(--ink);font-size:1rem}
+  #show-info+label::after{margin-inline-start:auto}
+  #show-info:not(:checked)~#info-content{display:none}
+  #info-content{padding-bottom:var(--sp-4)}
+  #main_preferences form>.tabs>section{margin-top:var(--sp-3)}
+}
+@media(max-width:45rem){
+  :root{--inset:var(--sp-4)}
+  .appbar{flex-wrap:wrap;gap:var(--sp-2);padding-block:var(--sp-2)}
   .appbar #search_view{order:3;flex-basis:100%;max-width:none}
-  .appbar-actions{margin-left:auto}
-  /* ten category tabs wrapped to three rows (~150px before any result). Text-only
-     and tighter: two rows. Still wraps — never a clipped single row (every
-     category stays visible and reachable). */
-  /* filters: a select is as wide as its longest option, so the language box
-     always hits its cap and the others wrap one per row. Language takes the
-     first row; time range sizes to content and SafeSearch takes the rest. */
-  .search_filters{display:grid;grid-template-columns:auto minmax(0,1fr)}
-  .search_filters select.language{grid-column:1/-1}
-  html .search_filters select{max-width:none;width:100%}
-  .appbar-tabs #categories_container{gap:0 var(--sp-3)}
-  .appbar-tabs .category_button svg,.appbar-tabs .category label svg,
-  .appbar-tabs .category .ionicon{display:none}
-  /* upstream forces `padding:1rem !important` on phone tabs */
-  .appbar-tabs #categories .category_button,
-  .appbar-tabs #categories .category_checkbox label{padding:.45rem .15rem!important}
-  /* app pages: the label|control|help row stacks rather than crushing */
-  #main_preferences fieldset{grid-template-columns:minmax(0,1fr);row-gap:var(--sp-2);align-items:start}
-  #main_preferences legend,#main_preferences .value,#main_preferences .description,
-  #main_preferences fieldset .search_categories{grid-column:1}
-  .page_with_header>*:not(.appbar){padding-inline:var(--sp-4)}
+  .home .search_box,.search_box{padding-inline-start:var(--sp-4)}
+  .home .category label{padding-inline:var(--sp-3)!important}
+  .category-row{padding-inline-end:3.5rem}
+  .home h1{margin-bottom:var(--sp-6)}
+  .search_filters label{flex-basis:100%}
+  .result a.thumbnail_link{width:64px;border-radius:var(--r-md);grid-row:1}
+  .result .engines{grid-column:1/-1}
+  #main_preferences fieldset{grid-template-columns:minmax(0,1fr) auto;column-gap:var(--sp-3)}
+  #main_preferences fieldset:has(select,input[type="text"]){grid-template-columns:minmax(0,1fr)}
+  #main_preferences fieldset:has(select,input[type="text"]) .value{grid-column:1;grid-row:3}
+  #main_preferences .tabs>label{padding-inline:var(--sp-2)}
 }
 /* upstream phone "focus mode" (@phone = 50em): a focused #search_view becomes an
    absolute overlay and `.search_box *` loses every border, radius and shadow.
@@ -661,19 +532,11 @@ input.checkbox-onoff[type="checkbox"]:focus-visible{outline:2px solid var(--acce
 @media screen and (max-width:50em){
   #search_view:focus-within{position:static;height:auto;width:auto;background:none;z-index:auto}
   #search_view:focus-within .search_box{border:1px solid var(--accent);border-radius:var(--r-pill);box-shadow:0 0 0 4px var(--glow)}
-  .appbar #search_view:focus-within .search_box{border-radius:var(--r-md);box-shadow:0 0 0 3px var(--glow)}
   #search_view:focus-within .search_box #send_search{border-radius:var(--r-pill);box-shadow:0 4px 16px var(--glow)}
   #search_view:focus-within .search_box #clear_search{border-radius:50%}
   #search_view:focus-within .search_box .autocomplete.open{border:1px solid var(--line-2);border-radius:var(--r-md);box-shadow:0 12px 32px rgba(0,0,0,.28)}
 }
-/* iOS Safari zooms the whole page when a field under 16px takes focus */
 @media (pointer:coarse){
-  .appbar #q,html .search_filters select{font-size:1rem}
-  /* 16px mono pushed the three filters onto three rows; Inter (design.md's
-     controls face) keeps them to two */
-  html .search_filters select{font-family:var(--font-ui)}
-  .search_filters{gap:var(--sp-2)}
-  #main_preferences .value select,#main_preferences .value input[type="text"]{font-size:1rem!important}
   /* suggestions are tap targets: 44px rows */
   .search_box .autocomplete>ul>li{padding-block:.7rem}
 }

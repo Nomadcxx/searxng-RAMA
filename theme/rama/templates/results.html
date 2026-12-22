@@ -34,30 +34,31 @@
 
         {%- if infoboxes -%}
           <div id="infoboxes">
-            <details open class="sidebar-collapsible">
-              <summary class="title">{{ _('Info') }}</summary>
+            <input type="checkbox" id="show-info" class="toggle" aria-controls="info-content">
+            <label for="show-info">{{ _('About') }} <bdi>{{ infoboxes[0].infobox }}</bdi></label>
+            <div id="info-content">
               {%- for infobox in infoboxes -%}
                 {%- include 'simple/elements/infobox.html' -%}
               {%- endfor -%}
-            </details>
+            </div>
           </div>
         {%- endif -%}
 
-        {%- if suggestions -%}
-          {%- include 'simple/elements/suggestions.html' -%}
-        {%- endif -%}
+        <div id="sidebar-tools">
+            {%- if suggestions -%}
+              {%- include 'simple/elements/suggestions.html' -%}
+            {%- endif -%}
 
-        {%- include 'simple/elements/engines_msg.html' -%}
+            {%- include 'simple/elements/engines_msg.html' -%}
 
-        {%- if method == 'POST' -%}
-          {%- include 'simple/elements/search_url.html' -%}
-        {%- endif -%}
+            {%- if method == 'POST' -%}
+              {%- include 'simple/elements/search_url.html' -%}
+            {%- endif -%}
 
-        {%- if search_formats -%}
-          {%- include 'simple/elements/apis.html' -%}
-        {%- endif -%}
-
-        <div id="sidebar-end-collapsible"></div>
+            {%- if search_formats -%}
+              {%- include 'simple/elements/apis.html' -%}
+            {%- endif -%}
+        </div>
     </div>
 
     {%- if corrections -%}
