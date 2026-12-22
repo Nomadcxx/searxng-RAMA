@@ -19,6 +19,18 @@ Installs with the RAMA theme active. Switch variants any time:
 sudo searxng-rama-theme google-dark   # no argument lists variants
 ```
 
+Put your own settings in `/etc/searxng-rama/settings.yml` and restart the
+service after editing it. SearXNG merges that file over the stock defaults in
+`/opt/searxng-rama/searx/settings.yml`, which each upgrade replaces, so you get
+new engines and engine fixes without touching your changes.
+
+Upgrading from 1.2.0 or older moves your settings there once. Your secret key
+and any setting that differs from the new defaults carry over, along with
+engine edits, custom engines and engines you deleted. Engine entries that match
+stock SearXNG follow upstream from then on. The upgrade lists what it kept and
+saves the old file, readable by root only, as
+`/etc/searxng-rama/settings.yml.legacy`.
+
 ### Docker / Docker Compose
 
 ```bash
@@ -74,7 +86,8 @@ category and the XNG capsule.
 ## Details
 
 - Everything lives in `/opt/searxng-rama`: Python venv, SearXNG source with the
-  theme compiled in, secret key, systemd service on port 8855
+  theme compiled in, systemd service on port 8855. The AUR package keeps your
+  settings and secret key in `/etc/searxng-rama/settings.yml`
 - Redesign covers home, results, preferences, stats and info pages;
   `design.md` holds the locked design system
 - Self-hosted fonts (Inter + JetBrains Mono), no CDN calls

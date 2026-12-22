@@ -44,6 +44,14 @@ SearXNG Python source** — it themes and packages upstream
    /tmp and collides with other users' files without it.
 7. Changes to the shared theme layer (`theme/rama/rama.less`) land on **all
    three variants** — verify each.
+8. **AUR settings**: `/opt/searxng-rama/searx/settings.yml` ships stock and is
+   replaced on every upgrade (SearXNG always reads it as the defaults). Local
+   settings live in `/etc/searxng-rama/settings.yml` (`config/settings.yml`,
+   `use_default_settings: true`), the package's only `backup=` file, root:searxng
+   0640. Never put a full upstream config or engine list there: listed engines
+   are re-added by name. `post_upgrade` migrates 1.2.0-layout files once via
+   `scripts/migrate-settings.py`; run `scripts/test-settings-migration.sh` after
+   touching it, the template or `searxng-rama.install`.
 
 ## Build & test commands
 
@@ -53,6 +61,9 @@ bash scripts/build-themes.sh /path/to/searxng /path/to/searxng-RAMA
 
 # Contrast gate (must pass before committing colour changes)
 python3 docs/redesign/check-contrast.py
+
+# AUR settings migration (needs a full-history upstream checkout + PyYAML)
+bash scripts/test-settings-migration.sh /path/to/searxng
 
 # Go TUI installer
 go build -o rama-installer ./cmd/rama-installer/
@@ -84,6 +95,9 @@ go vet ./...
 ├── scripts/build-themes.sh # canonical theme build (all variants)
 ├── scripts/freeze-version.sh     # stamps upstream commit + VERSION into searx (all channels)
 ├── scripts/searxng-rama-theme    # AUR/bare-metal theme switcher (ships in package)
+├── scripts/migrate-settings.py   # AUR: settings history (build) + 1.2.0 → /etc migration (post_upgrade)
+├── scripts/test-settings-migration.sh  # regression check for the above
+├── config/settings.yml     # AUR /etc/searxng-rama/settings.yml template (backup= file)
 ├── scripts/docker-entrypoint.sh  # container start: RAMA_THEME + secret key
 ├── cmd/rama-installer/     # Go TUI (bare-metal channel only)
 ├── PKGBUILD + searxng-rama-*.install  # AUR packaging
@@ -113,7 +127,9 @@ must not assume this maintainer's paths — use env overrides
 2. Merge `dev` → `main`, push both.
 3. **Gate**: clean-dir `makepkg` from the pushed `main` must succeed; inspect
    package contents (variant bundles, served CSS == rama bundle, placeholder
-   secret intact, `/usr/bin/searxng-rama-theme` present).
+   secret intact in `etc/searxng-rama/settings.yml`, stock
+   `searx/settings.yml`, `/usr/bin/searxng-rama-theme` and
+   `/usr/lib/searxng-rama/` present).
 4. Regenerate `.SRCINFO` from the gate build; sync `pkgver` back to the repo.
 5. Tag (`vX.Y.Z`), push tag. The release number lives **only** in `VERSION`
    (bump it before the gate build); `scripts/freeze-version.sh` stamps it, with

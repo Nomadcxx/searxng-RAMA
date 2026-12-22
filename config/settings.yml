@@ -1,0 +1,16 @@
+# SearXNG RAMA Edition: local settings (AUR package).
+#
+# SearXNG reads its stock defaults from /opt/searxng-rama/searx/settings.yml,
+# which every upgrade replaces, and merges this file on top. Keep only your
+# own changes here; engines you list are matched to the defaults by name.
+# Reference: https://docs.searxng.org/admin/settings/settings.html
+use_default_settings: true
+
+general:
+  instance_name: "SearXNG RAMA Edition"
+
+server:
+  port: 8855
+  bind_address: "0.0.0.0"
+  # Replaced with a key generated on this machine at install time.
+  secret_key: "ultrasecretkey"
