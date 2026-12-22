@@ -2,7 +2,7 @@
 pkgname=searxng-rama
 _pkgname=searxng
 pkgver=r9957.3d7dbb6
-pkgrel=1
+pkgrel=2
 pkgdesc="SearXNG with a modern theme, secure defaults and systemd service"
 arch=('any')
 url="https://github.com/Nomadcxx/searxng-RAMA"
