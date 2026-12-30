@@ -430,6 +430,10 @@ input.checkbox-onoff.reversed-checkbox[type="checkbox"]{
   background:color-mix(in srgb,var(--accent-fill) 28%,var(--surface));border:1px solid var(--accent-fill)}
 /* upstream sets no focus style on the switch — it was invisible to keyboard users */
 input.checkbox-onoff[type="checkbox"]:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+/* upstream draws its own focus box on the switch (toolkit.less `:focus::after`,
+   3.5em x 1.65em with 12px corners), sized for its old knob: it sat off to the
+   left of our pill and showed on mouse click too. The outline above is the ring. */
+input.checkbox-onoff[type="checkbox"]:focus::after{content:none;display:none}
 /* and upstream's `#main_preferences .value input:focus, … select:focus
    {outline:none}` outweighs both rings above for every preferences control —
    same weight, later, so keyboard focus shows again */
