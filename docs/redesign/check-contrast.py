@@ -41,6 +41,8 @@ def palette_checks(name, p):
         (f"{name}: ink / surface",         p["ink"],   s,  4.5),
         (f"{name}: title-hover / surface", p["accent"], s, 4.5),
         (f"{name}: title-hover / ground",  p["accent"], g, 4.5),
+        (f"{name}: Capsule XNG / accent", g, p["accent"], 4.5),
+        (f"{name}: selected tab / surf-2", p["accent"], s2, 4.5),
         (f"{name}: muted / surface",       p["muted"], s,  4.5),
         (f"{name}: muted / ground",        p["muted"], g,  4.5),
         (f"{name}: engine badge / surf-2", p["muted"], s2, 4.5),

@@ -19,6 +19,18 @@ Installs with the RAMA theme active. Switch variants any time:
 sudo searxng-rama-theme google-dark   # no argument lists variants
 ```
 
+Put your own settings in `/etc/searxng-rama/settings.yml` and restart the
+service after editing it. SearXNG merges that file over the stock defaults in
+`/opt/searxng-rama/searx/settings.yml`, which each upgrade replaces, so you get
+new engines and engine fixes without touching your changes.
+
+Upgrading from 1.2.0 or older moves your settings there once. Your secret key
+and any setting that differs from the new defaults carry over, along with
+engine edits, custom engines and engines you deleted. Engine entries that match
+stock SearXNG follow upstream from then on. The upgrade lists what it kept and
+saves the old file, readable by root only, as
+`/etc/searxng-rama/settings.yml.legacy`.
+
 ### Docker / Docker Compose
 
 ```bash
@@ -28,8 +40,13 @@ docker build -t searxng-rama .
 docker run -d --name searxng-rama -p 8855:8855 -e RAMA_THEME=rama searxng-rama
 ```
 
-Pick the theme with `RAMA_THEME` at deploy time; the container applies it at
-start. Each container generates its own secret key unless you pin one with
+Set `RAMA_THEME` in your Compose `.env` file to keep the selection across
+deployments. After changing it, run `docker compose up -d` to recreate the
+container with the new value. `docker compose restart` reuses the container's
+existing environment. Check the startup line in
+`docker compose logs searxng-rama` for `RAMA theme: google-dark`.
+
+Each container generates its own secret key unless you pin one with
 `-e SEARXNG_SECRET=<hex>`.
 
 ### Debian / Ubuntu / Fedora
@@ -57,7 +74,9 @@ Every path ends the same way: <http://localhost:8855>.
 Three variants, built once at install time: **rama** (dark, default),
 **google-light**, **google-dark**. Each ships as a pre-built CSS bundle
 (`sxng-{ltr,rtl}.<variant>.min.css`); switching publishes the chosen bundle and
-restarts the service. Nothing recompiles.
+restarts the service. All three share the RAMA layout and branding.
+**google-dark** uses a charcoal palette and blue accents on the selected
+category and the XNG capsule.
 
 <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin: 20px 0;">
   <img src="brand/screenshot_search.png" alt="SearXNG RAMA results" loading="lazy" style="width: 100%; border-radius: 8px;"/>
@@ -67,7 +86,8 @@ restarts the service. Nothing recompiles.
 ## Details
 
 - Everything lives in `/opt/searxng-rama`: Python venv, SearXNG source with the
-  theme compiled in, secret key, systemd service on port 8855
+  theme compiled in, systemd service on port 8855. The AUR package keeps your
+  settings and secret key in `/etc/searxng-rama/settings.yml`
 - Redesign covers home, results, preferences, stats and info pages;
   `design.md` holds the locked design system
 - Self-hosted fonts (Inter + JetBrains Mono), no CDN calls
@@ -85,5 +105,5 @@ restarts the service. Nothing recompiles.
 ## Requirements
 
 Each install path installs its own dependencies. For manual builds: Go ≥ 1.21,
-Node ≥ 20 from a distro or NodeSource package (the nodejs.org tarball's npm
-breaks the web build), Python ≥ 3.10.
+Python ≥ 3.10 and a distro or NodeSource package for Node 24. Vite also
+accepts Node 20.19+ on the 20.x branch and Node 22.12 or later.

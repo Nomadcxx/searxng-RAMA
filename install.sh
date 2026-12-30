@@ -70,25 +70,22 @@ ensure_go() {
   export PATH="/usr/local/go/bin:$PATH"
 }
 
-# SearXNG's build toolchain (rolldown/vite) needs Node >= 20.12, and — verified
-# the hard way — it must be a *distro-integrated* Node: the nodejs.org tarball's
-# npm silently skips rolldown's prebuilt native binding, so the build fails at
-# runtime. Debian/Ubuntu ship Node 18, so install Node 20 from NodeSource (which
-# packages it as a proper apt/dnf package). Fedora 40+ already ships Node 20+.
+# Use a distro package so npm installs rolldown's native binding. Keep existing
+# compatible installations. New installs use Node 24 for upstream's build tools.
 ensure_node() {
-  local cur=0
-  if command -v node >/dev/null 2>&1; then
-    cur=$(node --version | sed -nE 's/^v([0-9]+).*/\1/p' || echo 0)
-  fi
-  if [ "${cur:-0}" -ge 20 ] 2>/dev/null; then
+  # Vite 8 requires ^20.19.0 or >=22.12.0.
+  if command -v node >/dev/null 2>&1 && node -e '
+    const [major, minor] = process.versions.node.split(".").map(Number)
+    process.exit(major > 22 || (major === 22 && minor >= 12) || (major === 20 && minor >= 19) ? 0 : 1)
+  '; then
     return 0
   fi
-  echo "Node.js missing or older than 20 — installing Node 20 via NodeSource..."
+  echo "Installing Node 24 via NodeSource for the web build..."
   if command -v apt-get >/dev/null 2>&1; then
-    curl -fsSL https://deb.nodesource.com/setup_20.x | bash -
+    curl -fsSL https://deb.nodesource.com/setup_24.x | bash -
     apt-get install -y nodejs
   elif command -v dnf >/dev/null 2>&1; then
-    curl -fsSL https://rpm.nodesource.com/setup_20.x | bash -
+    curl -fsSL https://rpm.nodesource.com/setup_24.x | bash -
     dnf install -y nodejs
   else
     echo "Error: cannot install a recent Node.js on this distro." >&2
@@ -122,8 +119,7 @@ if ! bash rama/scripts/build-themes.sh "$TMP/searxng" "$TMP/rama"; then
   echo "installed from a distro/NodeSource package (the nodejs.org tarball's npm" >&2
   echo "silently skips the bundler's native binding)." >&2
   echo "" >&2
-  echo "Verified working: Debian 12+, Ubuntu 24.04+, Fedora 40+ with the Node 20" >&2
-  echo "this script installs. Fallback that works anywhere:  docker compose up" >&2
+  echo "Try Node 24 from NodeSource or run docker compose up." >&2
   exit 1
 fi
 
