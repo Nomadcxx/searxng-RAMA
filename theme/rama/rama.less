@@ -430,6 +430,8 @@ input.checkbox-onoff.reversed-checkbox[type="checkbox"]{
   background:color-mix(in srgb,var(--accent-fill) 28%,var(--surface));border:1px solid var(--accent-fill)}
 /* upstream sets no focus style on the switch — it was invisible to keyboard users */
 input.checkbox-onoff[type="checkbox"]:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+/* Drop upstream's offset ::after ring. It also shows on mouse click. */
+input.checkbox-onoff[type="checkbox"]:focus::after{content:none}
 /* and upstream's `#main_preferences .value input:focus, … select:focus
    {outline:none}` outweighs both rings above for every preferences control —
    same weight, later, so keyboard focus shows again */
